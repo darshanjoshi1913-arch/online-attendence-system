@@ -1,0 +1,22 @@
+{
+  "name": "college-attendance-system",
+  "version": "1.0.0",
+  "description": "Online attendance management system for a college with admin, principal, and staff roles.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.1",
+    "express": "^4.21.2",
+    "express-session": "^1.18.0",
+    "multer": "^2.0.0",
+    "nodemailer": "^7.0.0",
+    "pdfkit": "^0.15.1",
+    "pg": "^8.13.0",
+    "sqlite3": "^5.1.7"
+  }
+}
