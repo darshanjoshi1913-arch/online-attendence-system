@@ -1,85 +1,65 @@
-﻿# Dr. Vithalrao Vikhe Patil College of Engineering Attendance System
+# @gar/promisify
 
-A responsive online attendance management system built for a college environment. It supports three access levels:
+### Promisify an entire object or class instance
 
-- Admin
-- Principal
-- Staff
+This module leverages es6 Proxy and Reflect to promisify every function in an
+object or class instance.
 
-## Advanced features
+It assumes the callback that the function is expecting is the last
+parameter, and that it is an error-first callback with only one value,
+i.e. `(err, value) => ...`. This mirrors node's `util.promisify` method.
 
-- Role-based login for admin, principal, and staff
-- Department-wise student attendance overview
-- Real-time dashboard metrics and charts
-- Student registration and registry management
-- Bulk CSV import for student records
-- Attendance alert notifications for absent students
-- PDF attendance report downloads
-- Optional email alerts via SMTP
-- Google Cloud SQL/PostgreSQL-ready configuration
+In order that you can use it as a one-stop-shop for all your promisify
+needs, you can also pass it a function.  That function will be
+promisified as normal using node's built-in `util.promisify` method.
 
-## Account creation
+[node's custom promisified
+functions](https://nodejs.org/api/util.html#util_custom_promisified_functions)
+will also be mirrored, further allowing this to be a drop-in replacement
+for the built-in `util.promisify`.
 
-Create a new account from the login page by choosing the Sign Up option. The first account becomes an admin automatically, and the rest can be created with the desired role.
+### Examples
 
-## Run locally
+Promisify an entire object
 
-1. Install dependencies:
-   npm install
-2. Start the app:
-   npm start
-3. Open http://localhost:3000
+```javascript
 
-## Public deployment setup
+const promisify = require('@gar/promisify')
 
-This project is ready for a public web host. The easiest path is Render because it supports a Node app and PostgreSQL database with a simple config file.
+class Foo {
+  constructor (attr) {
+    this.attr = attr
+  }
 
-### Option 1: Render (recommended)
+  double (input, cb) {
+    cb(null, input * 2)
+  }
 
-1. Push this project to GitHub.
-2. Create a new Render Web Service and connect the repository.
-3. Render will detect the `render.yaml` file and create the web app + PostgreSQL database automatically.
-4. Set the following values in the Render dashboard if you want to override defaults:
-   - NODE_ENV=production
-   - DB_TYPE=postgres
-   - SESSION_SECRET=<strong-random-secret>
-5. Deploy the service.
+const foo = new Foo('baz')
+const promisified = promisify(foo)
 
-### Option 2: Docker / any Node host
-
-Build and run with Docker:
-
-```bash
-docker build -t vvp-college-attendance .
-docker run -p 10000:10000 --env-file .env vvp-college-attendance
+console.log(promisified.attr)
+console.log(await promisified.double(1024))
 ```
 
-### Production environment variables
+Promisify a function
 
-Set the following variables in a `.env` file or your hosting platform:
+```javascript
 
-- PORT=10000
-- HOST=0.0.0.0
-- NODE_ENV=production
-- SESSION_SECRET=change-this-to-a-long-random-secret
-- DB_TYPE=postgres
-- DATABASE_URL=postgres://user:password@host:5432/database
+const promisify = require('@gar/promisify')
 
-Optional Google Cloud SQL / PostgreSQL settings:
+function foo (a, cb) {
+  if (a !== 'bad') {
+    return cb(null, 'ok')
+  }
+  return cb('not ok')
+}
 
-- GOOGLE_CLOUD_SQL_HOST=your-host
-- GOOGLE_CLOUD_SQL_PORT=5432
-- GOOGLE_CLOUD_SQL_DATABASE=college_attendance
-- GOOGLE_CLOUD_SQL_USER=college_user
-- GOOGLE_CLOUD_SQL_PASSWORD=your_password
+const promisified = promisify(foo)
 
-Optional email notification configuration:
+// This will resolve to 'ok'
+promisified('good')
 
-- SMTP_HOST=smtp.gmail.com
-- SMTP_PORT=587
-- SMTP_USER=you@example.com
-- SMTP_PASS=app-password
-- SMTP_FROM=you@example.com
-- NOTIFICATION_EMAIL=admin@vvpcoe.edu
-
-The app defaults to SQLite for local development and switches to PostgreSQL automatically when a production database is configured.
+// this will reject
+promisified('bad')
+```
